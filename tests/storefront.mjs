@@ -1,0 +1,25 @@
+import assert from "node:assert/strict"
+import {access} from 'node:fs/promises'
+import {dishes,orderLink,quantity,basket,categories} from "../app/catalog.js"
+assert.equal(dishes.length,9)
+assert.deepEqual(dishes.map(d=>d.price),[1200,1800,1500,1200,1800,2000,2000,1500,2000])
+for (const d of dishes){assert.ok(categories.includes(d.type)); await access('public'+d.src)}
+const cart=basket({0:2,1:1,99:8,3:-5})
+assert.equal(cart.count,3);assert.equal(cart.total,4200)
+const msg = new URL(orderLink(cart,'Limón & ají + sal'))
+assert.equal(msg.origin+msg.pathname,'https://wa.me/51940310547')
+assert.ok(msg.searchParams.get('text').includes('S/ 42.00'))
+assert.ok(msg.searchParams.get('text').includes('Limón & ají + sal'))
+assert.equal(orderLink(basket({}),''),null)
+assert.equal(quantity(100),99);assert.equal(quantity('3'),0)
+console.log('Carta, cantidades, total y enlace verificados.')
+const {readFile}=await import('node:fs/promises')
+const home=await readFile('app/Original.jsx','utf8')
+assert.ok(home.includes('Av. María Parado de Bellido 380'))
+assert.ok(home.includes('De lunes a sábado'))
+assert.ok(home.includes('dateTime="10:00"')&&home.includes('dateTime="17:00"'))
+assert.ok(home.includes('tel:+51940310547'))
+assert.ok(home.includes('Av. María Parado de Bellido 380, Comas, Lima, Perú'))
+assert.ok(home.includes('https://www.google.com/maps/search/?api=1&query='))
+assert.ok(home.includes('https://www.waze.com/ul?q='))
+for(const file of ['limon','fuego','mesa-0','mesa-1','mesa-2','mesa-3']) await access('public/mar/'+file+'.webp')
